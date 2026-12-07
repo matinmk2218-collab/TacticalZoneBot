@@ -4,7 +4,9 @@ import telebot
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
 
 # توکن ربات شما
-TOKEN = "8626851273:AAGeREQkwl42DXIiYCd_-HOodpSRrdTx5hM"
+TOKEN = os.environ.get("BOT_TOKEN")
+if not TOKEN:
+    raise RuntimeError("BOT_TOKEN environment variable is required. Set it in Render Environment.")
 
 # آیدی عددی شما به عنوان ادمین
 ADMIN_CHAT_ID = 5120714149 
@@ -448,5 +450,9 @@ def callback_query(call):
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     import threading
-    threading.Thread(target=lambda: bot.infinity_polling()).start()
-    app.run(host="0.0.0.0", port=port)
+    threading.Thread(
+        target=lambda: bot.infinity_polling(skip_pending=True, timeout=20, long_polling_timeout=20),
+        daemon=True,
+        name="telegram-polling",
+    ).start()
+    app.run(host="0.0.0.0", port=port, threaded=True)
