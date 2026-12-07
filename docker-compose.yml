@@ -1,0 +1,14 @@
+services:
+  tacticalzonebot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tacticalzonebot
+    restart: unless-stopped
+    init: true
+    env_file:
+      - .env
+    environment:
+      PORT: "10000"
+    ports:
+      - "10000:10000"
